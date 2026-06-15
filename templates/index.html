@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrimeScrape | Vision 2030 Deep Intelligence</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="fas fa-shield-halved"></i>
+                <span>CRIME<span>SCRAPE</span></span>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-tab="overview"><i class="fas fa-chart-line"></i> Dashboard</li>
+                <li data-tab="regional-map"><i class="fas fa-map-location-dot"></i> Regional Map</li>
+                <li data-tab="comparison-lab"><i class="fas fa-code-compare"></i> Comparison Lab</li>
+                <li data-tab="predictor"><i class="fas fa-bolt"></i> ML Risk Predictor</li>
+                <li data-tab="vision30"><i class="fas fa-eye"></i> Vision 2030</li>
+            </ul>
+            <div class="sidebar-footer">
+                <p>CrimeScrape Intelligence</p>
+                <div class="status-indicator">
+                    <span class="pulse"></span>
+                    <span style="font-size: 0.7rem; color: #10b981; font-weight: bold;"></span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="content">
+            <header>
+                <div class="header-info">
+                    <h1 id="page-title">Executive Overview</h1>
+                    <p id="page-desc">Comprehensive crime intelligence and statistical modeling (2019-2023)</p>
+                </div>
+                <div class="user-profile">
+                    <div class="status-badge" id="anomaly-badge">System: Scanning...</div>
+                </div>
+            </header>
+
+            <!-- Tab: Overview -->
+            <section id="overview" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card glass">
+                        <h3>Processed Records</h3>
+                        <p class="value" id="total-records">71,662</p>
+                        <span class="subtext">265 Unique Crime Types</span>
+                    </div>
+                    <div class="stat-card glass">
+                        <h3>Critical Hub</h3>
+                        <p class="value highlight" id="worst-state">DELHI (UT)</p>
+                        <span class="subtext">Statistical Outlier (Z=3.06)</span>
+                    </div>
+                    <!-- <div class="stat-card glass">
+                        <h3>Reporting Consistency</h3>
+                        <p class="value" id="consistency">Variable</p>
+                        <span class="subtext">CV > 0.5 (All States)</span>
+                    </div> -->
+                </div>
+
+                <div class="main-grid">
+                    <div class="card glass chart-card">
+                        <div class="card-header">
+                            <h3>National Intensity Heatmap</h3>
+                            <span class="tag">Cross-Category</span>
+                        </div>
+                        <div class="image-container">
+                            <img src="/plots/advanced/heatmap_state_vs_category.png" alt="National Heatmap">
+                        </div>
+                    </div>
+                    <!-- <div class="card glass report-card">
+                         <div class="card-header">
+                            <h3>Latest Intelligence Report</h3>
+                        </div> 
+                        <div class="report-box" id="report-text">
+                            Loading intelligence data...
+                        </div>
+                    </div> -->
+                </div>
+            </section>
+
+
+            <!-- Tab: Regional Map -->
+            <section id="regional-map" class="tab-content">
+                <div class="section-header">
+                    <h2>Indian National Heatmap</h2>
+                    <p class="subtext">Geospatial intensity audit mapping projected threat density across 36 States and
+                        Union Territories for 2026.</p>
+                </div>
+                <div class="map-controls glass">
+                    <label>Select Domain View:</label>
+                    <select id="map-domain-select">
+                        <option value="Women">Women Crime Intensity</option>
+                        <option value="Children">Children Crime Intensity</option>
+                        <option value="Juvenile">Juvenile Justice Interaction</option>
+                        <option value="Human Traficking">Human Trafficking Density</option>
+                    </select>
+                </div>
+                <div id="map-container" class="glass">
+                    <div id="heatmap"></div>
+                </div>
+            </section>
+
+            <!-- Tab: Comparison Lab -->
+            <section id="comparison-lab" class="tab-content">
+                <div class="section-header">
+                    <h2>Comparative Intelligence Lab</h2>
+                    <p class="subtext">Dual-vector benchmarking assessing standardized vulnerability across two selected
+                        regions to identify regional variances.</p>
+                </div>
+                <div class="comparison-header glass">
+                    <div class="comp-col">
+                        <label>State A</label>
+                        <select id="comp-state-1" class="state-dd"></select>
+                    </div>
+                    <div class="comp-divider"><i class="fas fa-circle-xmark"></i></div>
+                    <div class="comp-col">
+                        <label>State B</label>
+                        <select id="comp-state-2" class="state-dd"></select>
+                    </div>
+                </div>
+
+                <div class="comparison-domain-bar">
+                    <select id="comp-domain-select">
+                        <option value="Women">Women Crimes</option>
+                        <option value="Children">Children Crimes</option>
+                        <option value="Juvenile">Juvenile Justice</option>
+                        <option value="Human Traficking">Human Trafficking</option>
+                    </select>
+                    <button id="run-comparison" class="primary-btn small">Initialize Head-to-Head Analysis</button>
+                </div>
+
+                <div class="comparison-grid" id="comp-results">
+                    <!-- Predicted Results will appear here side-by-side -->
+                    <div class="comparison-placeholder">
+                        <i class="fas fa-scale-balanced fa-4x"></i>
+                        <p>Select two regions for comparative intelligence assessment</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Predictor -->
+            <section id="predictor" class="tab-content">
+                <div class="predictor-container glass">
+                    <div class="form-section">
+                        <h2>Threat Forecasting Center</h2>
+                        <p class="subtext">Multi-model ensemble (Linear, Ridge, Lasso) providing high-precision 2026
+                            intelligence projections calibrated for state-specific domain volatility.</p>
+
+                        <div class="input-group">
+                            <label>Target State/UT</label>
+                            <select id="state-select">
+                                <option>Loading states...</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Crime Domain</label>
+                            <select id="domain-select">
+                                <option value="Women">Women</option>
+                                <option value="Children">Children</option>
+                                <option value="Juvenile">Juvenile</option>
+                                <option value="Human Traficking">Human Trafficking</option>
+                            </select>
+                        </div>
+
+                        <button id="predict-btn" class="primary-btn">Generate Forcast (2026)</button>
+                    </div>
+
+                    <div class="result-section" id="prediction-result">
+                        <div class="empty-state">
+                            <i class="fas fa-radar fa-5x"></i>
+                            <p>Enter parameters and initialize analysis</p>
+                        </div>
+                    </div>
+
+                    <!-- XAI Explanation Section -->
+                    <div class="xai-section glass hidden" id="xai-container">
+                        <div class="card-header">
+                            <h3><i class="fas fa-file-contract"></i> Intelligence Briefing (XAI)</h3>
+                            <span class="tag">Narrative Analysis</span>
+                        </div>
+                        <div class="briefing-content report-text" id="xai-narrative">
+                            Generating intelligence report...
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Vision 2030 -->
+            <section id="vision30" class="tab-content">
+                <!-- HERO: Long-Range Projection -->
+                <div class="card glass forecast-card hero-card">
+                    <div class="card-header">
+                        <div class="header-main">
+                            <h3>Vision 2030: Integrated National Intelligence Projection</h3>
+                            <p class="subtext"></p>
+                        </div>
+                        <div class="chart-controls">
+                            <select id="v30-domain-select" class="glass-select">
+                                <option value="intensity">Combined Intensity Index</option>
+                                <option value="women">Women Crime Protection</option>
+                                <option value="children">Children Welfare Audit</option>
+                                <option value="juvenile">Juvenile Justice Interaction</option>
+                                <option value="trafficking">Human Trafficking Density</option>
+                            </select>
+                            <!-- State Select removed for Unified National Vision -->
+                        </div>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="forecastChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- SECONDARY: Risk and Spatial Grid -->
+                <div class="vision-grid">
+                    <div class="card glass risk-report-card">
+                        <div class="card-header">
+                            <div class="header-main">
+                                <h3>Neural Risk Audit (2030)</h3>
+                                <p class="subtext">Dynamic classification (ANN) fusing absolute intensity with trend
+                                    momentum (Magnitude + Velocity).</p>
+                            </div>
+                            <span class="tag">AI Classification</span>
+                        </div>
+                        <div class="report-table-container">
+                            <table id="risk-ledger">
+                                <thead>
+                                    <tr>
+                                        <th>State/UT</th>
+                                        <th>Risk Grade</th>
+                                        <th>Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card glass spatial-card">
+                        <div class="card-header">
+                            <div class="header-main">
+                                <h3>Regional Spillover Index</h3>
+                                <p class="subtext">Spatial Intelligence mapping (GNN) to measure how trend influence
+                                    propagates across state borders.</p>
+                            </div>
+                            <span class="tag">GNN Mapping</span>
+                        </div>
+                        <div class="spillover-list" id="spillover-container"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>
